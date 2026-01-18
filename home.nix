@@ -1,21 +1,24 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  # Home Manager 基本配置
-  home.username = "wangyiran";
-  home.homeDirectory = "/Users/wangyiran";
-  
-  # 版本兼容性
+  # username 和 homeDirectory 由 flake.nix 注入
   home.stateVersion = "24.05";
+
+  # 安装的包
+  home.packages = with pkgs; [
+    # DevOps 工具
+    nebula
+    kubectl
+    k9s
+    
+    # 加密和 secrets 管理
+    age
+    sops
+
+    # db
+    postgresql
+  ];
 
   # 让 Home Manager 管理自己
   programs.home-manager.enable = true;
-
-  # 可以在这里添加其他配置
-  # 例如：
-  # programs.git = {
-  #   enable = true;
-  #   userName = "Your Name";
-  #   userEmail = "your@email.com";
-  # };
 }

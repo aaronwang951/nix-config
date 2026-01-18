@@ -7,25 +7,37 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    cli-tools.url = "path:./home-manager";
   };
 
-  outputs = { self, nixpkgs, home-manager, cli-tools }:
+  outputs = { nixpkgs, home-manager, ... }:
     let
-      system = "aarch64-darwin";
-      pkgs = import nixpkgs { inherit system; };
+      # 定义多个配置
+      mkHome = { system, username, homeDirectory }: 
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs { inherit system; };
+          modules = [ 
+            ./home.nix
+            {
+              home.username = username;
+              home.homeDirectory = homeDirectory;
+            }
+          ];
+        };
     in {
-      homeConfigurations."wangyiran" = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        
-        modules = [
-          ./home.nix
-          {
-            home.packages = [
-              cli-tools.packages.${system}.default
-            ];
-          }
-        ];
+      homeConfigurations = {
+        # macOS 配置
+        "wangyiran" = mkHome {
+          system = "aarch64-darwin";
+          username = "wangyiran";
+          homeDirectory = "/Users/wangyiran";
+        };
+
+        # Linux 配置示例（可选）
+        "wangyiran@linux" = mkHome {
+          system = "x86_64-linux";
+          username = "wangyiran";
+          homeDirectory = "/home/wangyiran";
+        };
       };
     };
 }
